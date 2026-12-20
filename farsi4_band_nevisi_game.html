@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی آموزشی بندها - شب یلدا | آموزگار: سمانه مرادنژاد</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/nastaliq-font@v1.0.0/dist/font-face.css" rel="stylesheet" type="text/css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #1b0724;
+    --bg-yalda: #2c0b30;
+    --pomegranate: #d62839;
+    --pomegranate-light: #ff758f;
+    --green-yalda: #2a7b4f;
+    --green-light: #7ae582;
+    --gold: #ffe08a;
+    --cream: #fff9ec;
+    --purple-glow: #9b5de5;
+    --pink-pastel: #ffe5ec;
+    --blue-pastel: #d8f3ff;
+    --yellow-pastel: #fff6cc;
+    --green-pastel: #d8f3dc;
+    --orange-pastel: #ffe5d9;
+    --lavender-pastel: #f0e6ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Nastaliq', 'Vazirmatn', serif;
+    background: radial-gradient(circle at top, #46114d 0%, #1b0724 65%, #0c0211 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* استثنا: سوالات با فونت خوانا وزیرمتن */
+  .question-prompt, .match-item, .flower-option, .target-option, .pom-option, .word-chip, .sorting-area, .sorting-bank, #falResultBox p, .yalda-input {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+  }
+
+  .nastaliq {
+    font-family: 'Nastaliq', serif;
+    line-height: 1.9;
+  }
+
+  .yalda-bg-svg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  #app {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* هدر و نقشه راه */
+  .top-header {
+    background: linear-gradient(135deg, rgba(60, 18, 66, 0.9), rgba(35, 9, 40, 0.92));
+    border: 2px solid var(--gold);
+    border-radius: 22px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 15px rgba(255, 224, 138, 0.3);
+  }
+
+  .roadmap-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow-x: auto;
+    padding: 4px 2px;
+    gap: 6px;
+  }
+
+  .roadmap-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 68px;
+    opacity: 0.55;
+    transition: all 0.4s ease;
+  }
+
+  .roadmap-step.active {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .roadmap-step.done {
+    opacity: 0.95;
+  }
+
+  .step-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #37123c;
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    box-shadow: 0 0 10px rgba(255,224,138,0.4);
+  }
+
+  .roadmap-step.done .step-icon {
+    background: linear-gradient(135deg, var(--green-yalda), var(--green-light));
+    border-color: #fff;
+  }
+
+  .roadmap-step.active .step-icon {
+    background: linear-gradient(135deg, var(--pomegranate), #ff8fa3);
+    border-color: var(--gold);
+    box-shadow: 0 0 18px var(--gold);
+    animation: pulse 1.4s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  .step-label {
+    font-family: 'Nastaliq', serif;
+    font-size: 11px;
+    margin-top: 3px;
+    color: #fff;
+  }
+
+  .step-score {
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 10px;
+    color: #2b0912;
+    background: var(--gold);
+    padding: 0 7px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 1px;
+  }
+
+  .roadmap-line {
+    flex: 1;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--green-light));
+    min-width: 12px;
+    border-radius: 4px;
+    opacity: 0.5;
+  }
+
+  /* کارت مراحل */
+  .stage-card {
+    background: linear-gradient(145deg, rgba(48, 14, 54, 0.92), rgba(28, 7, 32, 0.94));
+    border: 2px solid rgba(255, 224, 138, 0.55);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.65);
+    display: none;
+    animation: fadeIn 0.45s ease;
+  }
+
+  .stage-card.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* صفحه شروع */
+  .start-screen {
+    text-align: center;
+    padding: 15px 10px;
+  }
+
+  .teacher-title {
+    font-size: 2.2rem;
+    background: linear-gradient(90deg, #ffe08a, #ff9ebb, #8be9fd, #ffe08a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 10px 0;
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,0.7));
+  }
+
+  .input-group {
+    margin: 18px auto;
+    max-width: 420px;
+    text-align: right;
+  }
+
+  .input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.2rem;
+    color: var(--gold);
+  }
+
+  .yalda-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--pomegranate-light);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 1.05rem;
+    outline: none;
+  }
+
+  .yalda-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(255,224,138,0.6);
+  }
+
+  .btn-yalda {
+    font-family: 'Nastaliq', serif;
+    background: linear-gradient(135deg, #d62839, #ff758f);
+    color: #fff;
+    border: 2px solid var(--gold);
+    padding: 8px 26px;
+    font-size: 1.35rem;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(214, 40, 57, 0.55), 0 0 12px rgba(255, 224, 138, 0.4);
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-yalda:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 24px rgba(255, 117, 143, 0.8);
+  }
+
+  .stage-title {
+    font-family: 'Nastaliq', serif;
+    font-size: 1.55rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .question-prompt {
+    background: linear-gradient(90deg, rgba(255, 224, 138, 0.16), rgba(255, 117, 143, 0.14));
+    border-right: 5px solid var(--pomegranate-light);
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: 1.08rem;
+    line-height: 1.8;
+  }
+
+  /* مرحله 1 */
+  .match-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .match-item {
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--lavender-pastel);
+    color: #2a0936;
+    border: 2px solid #fff;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: center;
+    transition: 0.2s;
+  }
+
+  .match-item:hover {
+    transform: scale(1.02);
+    border-color: var(--gold);
+  }
+
+  .match-item.selected {
+    background: var(--yellow-pastel);
+    border-color: var(--pomegranate);
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  .match-item.matched {
+    background: var(--green-pastel);
+    border-color: #2a7b4f;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  /* مرحله 2 */
+  .sentence-display-box {
+    background: linear-gradient(135deg, #fff9ec, #ffe5ec);
+    color: #240924;
+    padding: 18px;
+    border-radius: 18px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-align: center;
+    margin: 14px 0;
+    border: 3px dashed var(--pomegranate);
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+
+  .punct-slot {
+    display: inline-block;
+    min-width: 48px;
+    height: 42px;
+    line-height: 42px;
+    background: #fff;
+    border: 2px solid var(--pomegranate);
+    border-radius: 10px;
+    color: var(--pomegranate);
+    font-size: 1.5rem;
+    padding: 0 8px;
+  }
+
+  .custom-keyboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    gap: 8px;
+    max-width: 560px;
+    margin: 12px auto;
+    background: rgba(0,0,0,0.35);
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,224,138,0.35);
+  }
+
+  .key-btn {
+    background: linear-gradient(135deg, #4a1942, #2c0b30);
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .key-btn:hover {
+    background: var(--pomegranate);
+    color: #fff;
+  }
+
+  /* مرحله 3 و 6 */
+  .sorting-area {
+    min-height: 80px;
+    background: rgba(255,255,255,0.1);
+    border: 2px dashed var(--gold);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .sorting-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+
+  .word-chip {
+    background: linear-gradient(135deg, #9b5de5, #f15bb5);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 12px;
+    border: 2px solid #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .word-chip.placed {
+    background: linear-gradient(135deg, #2a7b4f, #7ae582);
+    color: #092211;
+  }
+
+  /* مرحله 4: گل‌های پاستلی */
+  .flowers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .flower-option {
+    position: relative;
+    padding: 18px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: bold;
+    color: #2a0936;
+    border: 3px solid #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 88px;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    transition: 0.25s;
+  }
+
+  .flower-option::before {
+    content: '🌸';
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    font-size: 22px;
+  }
+
+  .flower-option:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: var(--gold);
+  }
+
+  .flower-correct {
+    outline: 4px solid #2ecc71;
+    background: #c7f9cc !important;
+  }
+
+  .flower-wrong {
+    outline: 4px solid #e74c3c;
+    background: #ffccd5 !important;
+  }
+
+  /* مرحله 5: تیرکمان و سیبل */
+  .slingshot-stage {
+    position: relative;
+    background: radial-gradient(circle at center, #40124a 0%, #1d0621 100%);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .target-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .target-option {
+    background: rgba(255,255,255,0.14);
+    border: 3px solid rgba(255,224,138,0.7);
+    border-radius: 16px;
+    padding: 13px;
+    font-size: 1rem;
+    text-align: center;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+
+  .target-option:hover {
+    background: rgba(255,224,138,0.25);
+  }
+
+  .target-option.aimed {
+    outline: 4px solid var(--gold);
+    background: rgba(255, 224, 138, 0.25);
+    transform: scale(1.03);
+  }
+
+  .target-option.hit-correct {
+    background: rgba(46, 204, 113, 0.55);
+    border-color: #2ecc71;
+    box-shadow: 0 0 20px #2ecc71;
+  }
+
+  .target-option.hit-wrong {
+    background: rgba(231, 76, 60, 0.55);
+    border-color: #e74c3c;
+  }
+
+  .slingshot-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .aim-btn {
+    font-family: 'Nastaliq', serif;
+    background: linear-gradient(135deg, #7b2cbf, #c77dff);
+    color: #fff;
+    border: 2px solid var(--gold);
+    padding: 6px 16px;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+
+  .fire-btn {
+    font-family: 'Nastaliq', serif;
+    background: linear-gradient(135deg, #d62839, #ff9f1c);
+    color: #fff;
+    border: 3px solid var(--gold);
+    padding: 8px 28px;
+    border-radius: 40px;
+    font-size: 1.35rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(255, 159, 28, 0.8);
+    animation: pulse 1.5s infinite;
+  }
+
+  .band-pull-indicator {
+    font-family: 'Nastaliq', serif;
+    font-size: 1.05rem;
+    color: var(--gold);
+    margin-top: 8px;
+  }
+
+  /* مرحله 7: انارها */
+  .pomegranate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .pom-option {
+    background: radial-gradient(circle at top left, #ff758f, #c9182b 70%, #7a0816);
+    border: 3px solid var(--gold);
+    border-radius: 35% 35% 45% 45% / 25% 25% 55% 55%;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.05rem;
+    min-height: 115px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+
+  .pom-option:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 22px var(--gold);
+  }
+
+  /* گردونه یلدا */
+  .wheel-stage {
+    text-align: center;
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    width: 290px;
+    height: 290px;
+    margin: 14px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #yaldaWheel {
+    width: 100%;
+    height: 100%;
+    transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    filter: drop-shadow(0 0 18px rgba(255,224,138,0.45));
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -12px;
+    width: 36px;
+    height: 40px;
+    z-index: 5;
+  }
+
+  .wheel-center-btn {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold), #ff9f1c);
+    border: 4px solid #fff;
+    font-family: 'Nastaliq', serif;
+    font-size: 1.2rem;
+    cursor: pointer;
+    z-index: 4;
+    color: #240924;
+    font-weight: bold;
+    box-shadow: 0 0 18px var(--gold);
+  }
+
+  .fal-box {
+    display: none;
+    background: #fff9ec;
+    color: #240924;
+    border: 3px solid var(--pomegranate);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    text-align: right;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  .fal-box h4 {
+    font-family: 'Nastaliq', serif;
+    color: var(--pomegranate);
+    font-size: 1.3rem;
+    margin-bottom: 6px;
+  }
+
+  .fal-verse {
+    font-family: 'Nastaliq', serif;
+    font-size: 1.35rem;
+    color: #1b6b3a;
+    text-align: center;
+    margin: 8px 0;
+  }
+
+  .fal-meaning {
+    color: #2b0912;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .wish-section {
+    display: none;
+    margin-top: 16px;
+    background: rgba(255,255,255,0.1);
+    padding: 16px;
+    border-radius: 18px;
+    border: 2px solid var(--gold);
+  }
+
+  .wish-section.active {
+    display: block;
+  }
+
+  /* کارنامه فشرده A4 حرفه‌ای */
+  .report-card-container {
+    display: none;
+    background: #fff9ec;
+    color: #240924;
+    width: 100%;
+    max-width: 760px;
+    min-height: 1020px;
+    margin: 10px auto;
+    padding: 24px 30px;
+    border-radius: 14px;
+    border: 7px double var(--pomegranate);
+    box-shadow: 0 14px 45px rgba(0,0,0,0.75);
+    position: relative;
+    overflow: hidden;
+    background-image: 
+      radial-gradient(circle at 8% 8%, rgba(214,40,57,0.08) 0%, transparent 25%),
+      radial-gradient(circle at 92% 92%, rgba(42,123,79,0.08) 0%, transparent 25%);
+  }
+
+  .report-card-container.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .report-header {
+    text-align: center;
+    border-bottom: 2px dashed var(--pomegranate);
+    padding-bottom: 6px;
+  }
+
+  .report-header h2 {
+    font-family: 'Nastaliq', serif;
+    font-size: 1.9rem;
+    color: var(--pomegranate);
+  }
+
+  .report-row {
+    margin: 6px 0;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dotted rgba(0,0,0,0.2);
+    padding-bottom: 4px;
+  }
+
+  .report-box {
+    background: #ffffff;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 8px 14px;
+    margin: 6px 0;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .stamp-area {
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .ylada-stamp {
+    display: inline-block;
+    border: 3px double var(--pomegranate);
+    color: var(--pomegranate);
+    padding: 6px 22px;
+    border-radius: 50%;
+    transform: rotate(-6deg);
+    font-family: 'Nastaliq', serif;
+    font-size: 1.25rem;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  .action-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .match-container, .target-options {
+      grid-template-columns: 1fr;
+    }
+    .teacher-title { font-size: 1.6rem; }
+    .report-card-container {
+      padding: 16px;
+      min-height: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<svg class="yalda-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <rect width="1440" height="900" fill="#1b0724"/>
+  <g fill="#ffe08a" opacity="0.75">
+    <circle cx="140" cy="110" r="2"/><circle cx="320" cy="75" r="1.5"/>
+    <circle cx="480" cy="190" r="2.5"/><circle cx="620" cy="85" r="1.5"/>
+    <circle cx="780" cy="140" r="2"/><circle cx="920" cy="65" r="2.5"/>
+    <circle cx="1080" cy="170" r="1.5"/><circle cx="1230" cy="105" r="2"/>
+  </g>
+</svg>
+
+<div id="app">
+  <div class="top-header">
+    <div class="roadmap-container" id="roadmap"></div>
+  </div>
+
+  <!-- صفحه شروع -->
+  <div id="screen-start" class="stage-card active start-screen">
+    <svg width="150" height="100" viewBox="0 0 200 140" style="margin:0 auto; display:block;">
+      <circle cx="100" cy="75" r="45" fill="url(#pomGrad)" stroke="#ffe08a" stroke-width="3"/>
+      <defs>
+        <radialGradient id="pomGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ff9ebb"/>
+          <stop offset="60%" stop-color="#d62839"/>
+          <stop offset="100%" stop-color="#7a0816"/>
+        </radialGradient>
+      </defs>
+      <path d="M92,28 L100,12 L108,28 L100,35 Z" fill="#2a7b4f"/>
+      <circle cx="85" cy="65" r="5" fill="#fff"/>
+      <circle cx="115" cy="65" r="5" fill="#fff"/>
+      <circle cx="85" cy="66" r="2.5" fill="#1b0724"/>
+      <circle cx="115" cy="66" r="2.5" fill="#1b0724"/>
+      <path d="M90,85 Q100,95 110,85" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <h1 class="teacher-title nastaliq">آموزگار: سمانه مرادنژاد</h1>
+    <p class="nastaliq" style="font-size:1.3rem; color:#ffe08a;">🌟 ماجراجویی یلدایی بندنویسی 🌟</p>
+
+    <div class="input-group">
+      <label class="nastaliq">نام و نام خانوادگی دانش‌آموز عزیز:</label>
+      <input type="text" id="studentNameInput" class="yalda-input" placeholder="نام و نام خانوادگی خود را بنویسید..." />
+    </div>
+
+    <button class="btn-yalda" onclick="startAdventure()">🚀 شروع ماجراجویی یلدایی</button>
+  </div>
+
+  <div id="stage-1" class="stage-card"></div>
+  <div id="stage-2" class="stage-card"></div>
+  <div id="stage-3" class="stage-card"></div>
+  <div id="stage-4" class="stage-card"></div>
+  <div id="stage-5" class="stage-card"></div>
+  <div id="stage-6" class="stage-card"></div>
+  <div id="stage-7" class="stage-card"></div>
+  <div id="stage-8" class="stage-card"></div>
+  <div id="stage-report" class="stage-card" style="background:transparent; border:none; box-shadow:none; padding:0;"></div>
+</div>
+
+<script>
+const gameState = {
+  studentName: '',
+  currentStage: 0,
+  scores: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  totalScore: 0,
+  hafezFal: '',
+  hafezInterpretation: '',
+  studentWish: ''
+};
+
+const roadmapSteps = [
+  { id: 0, label: 'شروع', icon: '🏠' },
+  { id: 1, label: 'وصل‌کردنی', icon: '🔗' },
+  { id: 2, label: 'نگارشی', icon: '✍️' },
+  { id: 3, label: 'جمله‌سازی', icon: '🧩' },
+  { id: 4, label: 'جمله غیرمرتبط', icon: '🌸' },
+  { id: 5, label: 'تیرکمان', icon: '🏹' },
+  { id: 6, label: 'ترتیب بند', icon: '📜' },
+  { id: 7, label: 'انواع بند', icon: '🍎' },
+  { id: 8, label: 'گردونه یلدا', icon: '🎡' }
+];
+
+const hafezFortunes = [
+  {
+    title: 'فال حافظ ۱: نیت خیر',
+    verse: 'الا یا ایها الساقی ادر کاساً و ناولها / که عشق آسان نمود اول ولی افتاد مشکل‌ها',
+    meaning: 'هر کار بزرگ در آغاز کمی سخت به نظر می‌رسد، اما با تلاش و پشتکار به موفقیت و شادی می‌رسد.'
+  },
+  {
+    title: 'فال حافظ ۲: صبح امید',
+    verse: 'سحر بلبل حکایت با صبا کرد / که عشق روی گل با ما چه‌ها کرد',
+    meaning: 'صبح روشنایی و امید از راه می‌رسد. دانش و تلاش تو مانند بوی خوش گل در دل‌ها می‌ماند.'
+  },
+  {
+    title: 'فال حافظ ۳: گنج نهفته',
+    verse: 'دوش دیدم که ملائک در میخانه زدند / گل آدم بسرشتند و به پیمانه زدند',
+    meaning: 'تو گنجی از توانایی در درون خود داری. هر جمله و بندی که می‌نویسی مانند گلی در باغ دانش است.'
+  },
+  {
+    title: 'فال حافظ ۴: بلندای علم',
+    verse: 'دلا بسوز که سوز تو کارها بکند / نیاز نیم‌شبی دفع صد بلا بکند',
+    meaning: 'با تلاش صادقانه و قلب پاک، هیچ کاری سخت نیست. در مسیر یادگیری همواره امیدوار باش.'
+  },
+  {
+    title: 'فال حافظ ۵: شادی و سرور',
+    verse: 'رسید مژده که ایام غم نخواهد ماند / چنان نماند چنین نیز هم نخواهد ماند',
+    meaning: 'هر سختی می‌گذرد و شادی در راه است. تو امروز با تلاش خود شادی آفریدی.'
+  },
+  {
+    title: 'فال حافظ ۶: ستاره بخت',
+    verse: 'صبا به لطف بگو آن غزال رعنا را / که سر به کوه و بیابان تو داده‌ای ما را',
+    meaning: 'بخت و اقبال از تلاش تو بیدار شده است. با مهربانی و ادب همه را شیفته خود می‌کنی.'
+  },
+  {
+    title: 'فال حافظ ۷: یلدا و نور',
+    verse: 'یوسف گم‌گشته بازآید به کنعان غم مخور / کلبه احزان شود روزی گلستان غم مخور',
+    meaning: 'شب یلدا بلندترین شب سال است اما پایان آن روشنایی است. هرگز امید را از دست نده.'
+  },
+  {
+    title: 'فال حافظ ۸: جام جم',
+    verse: 'هر آن که جانب اهل خدا نگه دارد / خداش در همه حال از بلا نگه دارد',
+    meaning: 'قلب مهربان و راستگوی تو مورد لطف خداوند است. راه روشن در انتظار توست.'
+  },
+  {
+    title: 'فال حافظ ۹: شکوفه دانش',
+    verse: 'ز کوی یار می‌آید نسیم باد نوروزی / از این باد ار مدد خواهی چراغ دل برافروزی',
+    meaning: 'نسیم دانش و ادب از سوی آموزگار می‌وزد. چراغ دلت را روشن نگه دار.'
+  },
+  {
+    title: 'فال حافظ ۱۰: دریای معرفت',
+    verse: 'نه هر که چهره برافروخت دلبری داند / نه هر که آینه سازد سکندری داند',
+    meaning: 'یادگیری واقعی نیاز به دقت و تمرین دارد و تو در این بازی دقت بالایی نشان دادی.'
+  },
+  {
+    title: 'فال حافظ ۱۱: همت بلند',
+    verse: 'همت حافظ و انفاس سحرخیزان بود / که ز بند غم ایام نجاتم دادند',
+    meaning: 'تلاش و پشتکار، راز رسیدن به آرزوهاست. تو با سرافرازی این مراحل را پشت سر گذاشتی.'
+  },
+  {
+    title: 'فال حافظ ۱۲: مهر و دوستی',
+    verse: 'هر آن که دوست دارد دل دوستان نشکند / به عالمش نبود هیچ، کس چو دوست خدا',
+    meaning: 'دوستی و مهربانی بهترین گنج دنیاست. مثل ماه یلدا برای دیگران نور ببخش.'
+  }
+];
+
+function renderRoadmap() {
+  const container = document.getElementById('roadmap');
+  container.innerHTML = '';
+  roadmapSteps.forEach((step, idx) => {
+    if (idx > 0) {
+      const line = document.createElement('div');
+      line.className = 'roadmap-line';
+      container.appendChild(line);
+    }
+    const stepEl = document.createElement('div');
+    stepEl.className = 'roadmap-step';
+    if (gameState.currentStage === idx) stepEl.classList.add('active');
+    else if (gameState.currentStage > idx) stepEl.classList.add('done');
+
+    const iconSymbol = idx === 8 ? '🍎' : step.icon;
+    stepEl.innerHTML = `
+      <div class="step-icon">${iconSymbol}</div>
+      <div class="step-label">${step.label}</div>
+      <div class="step-score">${gameState.scores[idx] || 0}</div>
+    `;
+    container.appendChild(stepEl);
+  });
+}
+
+function showStage(stageNum) {
+  document.querySelectorAll('.stage-card').forEach(el => el.classList.remove('active'));
+  gameState.currentStage = stageNum;
+  renderRoadmap();
+
+  if (stageNum === 0) {
+    document.getElementById('screen-start').classList.add('active');
+  } else if (stageNum >= 1 && stageNum <= 8) {
+    const el = document.getElementById(`stage-${stageNum}`);
+    if (el) el.classList.add('active');
+  } else if (stageNum === 9) {
+    document.getElementById('stage-report').classList.add('active');
+  }
+}
+
+function startAdventure() {
+  const nameVal = document.getElementById('studentNameInput').value.trim();
+  if (!nameVal) {
+    alert('لطفاً نام و نام خانوادگی خود را وارد کنید.');
+    return;
+  }
+  gameState.studentName = nameVal;
+  showStage(1);
+  initStage1();
+}
+
+// مرحله ۱
+function initStage1() {
+  const stage = document.getElementById('stage-1');
+  const rightSentences = [
+    { id: 's1', text: 'شب یلدا بلندترین شب سال است.', type: 'خبری' },
+    { id: 's2', text: 'چه شب یلدای زیبایی!', type: 'عاطفی' },
+    { id: 's3', text: 'آیا کسی هندوانه می‌خواهد؟', type: 'پرسشی' }
+  ];
+  const leftTypes = [
+    { id: 't1', text: 'جمله خبری', type: 'خبری' },
+    { id: 't2', text: 'جمله عاطفی (تعجبی)', type: 'عاطفی' },
+    { id: 't3', text: 'جمله پرسشی', type: 'پرسشی' }
+  ];
+  const shuffledLeft = [...leftTypes].sort(() => Math.random() - 0.5);
+
+  stage.innerHTML = `
+    <div class="stage-title">🔗 مرحله ۱: وصل کردن انواع جمله</div>
+    <div class="question-prompt">ابتدا روی جمله سمت راست کلیک کن، سپس روی نوع جمله مناسب در ستون چپ کلیک کن.</div>
+    <div class="match-container">
+      <div class="match-col" id="right-col">
+        ${rightSentences.map(s => `<div class="match-item" data-id="${s.id}" data-type="${s.type}">${s.text}</div>`).join('')}
+      </div>
+      <div class="match-col" id="left-col">
+        ${shuffledLeft.map(t => `<div class="match-item" data-id="${t.id}" data-type="${t.type}">${t.text}</div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  let selectedSentence = null;
+  let matchedCount = 0;
+
+  stage.querySelectorAll('#right-col .match-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (item.classList.contains('matched')) return;
+      stage.querySelectorAll('#right-col .match-item').forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      selectedSentence = item;
+    });
+  });
+
+  stage.querySelectorAll('#left-col .match-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (!selectedSentence || item.classList.contains('matched')) return;
+      if (selectedSentence.dataset.type === item.dataset.type) {
+        selectedSentence.classList.add('matched');
+        selectedSentence.classList.remove('selected');
+        item.classList.add('matched');
+        matchedCount++;
+        gameState.scores[1] = matchedCount * 3 + 1;
+        renderRoadmap();
+        if (matchedCount === 3) {
+          setTimeout(() => {
+            gameState.scores[1] = 10;
+            renderRoadmap();
+            showStage(2);
+            initStage2();
+          }, 600);
+        }
+      } else {
+        item.style.borderColor = '#ff4d5e';
+        setTimeout(() => item.style.borderColor = '', 450);
+      }
+      selectedSentence = null;
+    });
+  });
+}
+
+// مرحله ۲
+function initStage2() {
+  const punctQuestions = [
+    {
+      prompt: 'ابوعلی سینا گفت: 《دانش گنجی است که پایان ندارد...》 علامت مناسب انتهای جمله چیست؟',
+      before: 'ابوعلی سینا گفت: 《دانش گنجی است که پایان ندارد',
+      after: '》',
+      answer: '.'
+    },
+    {
+      prompt: 'در این جمله عاطفی چه علامتی در انتهای جمله می‌آید؟',
+      before: 'شب یلدا چه شب قشنگ و دل‌انگیزی است',
+      after: '',
+      answer: '!'
+    },
+    {
+      prompt: 'در این جمله پرسشی چه علامتی می‌گذاریم؟',
+      before: 'آیا می‌دانی انار یلدا چه خواصی دارد',
+      after: '',
+      answer: '؟'
+    }
+  ];
+  let qIndex = 0;
+  const stage = document.getElementById('stage-2');
+
+  function renderQ() {
+    const q = punctQuestions[qIndex];
+    stage.innerHTML = `
+      <div class="stage-title">✍️ مرحله ۲: علائم نگارشی (سوال ${qIndex+1} از ۳)</div>
+      <div class="question-prompt">${q.prompt}</div>
+      <div class="sentence-display-box">
+        <span>${q.before}</span>
+        <span class="punct-slot" id="punctSlot">؟</span>
+        <span>${q.after}</span>
+      </div>
+      <div class="custom-keyboard">
+        ${['.', '،', '؟', '!', '؛', ':', '«', '»'].map(p => `
+          <button class="key-btn" onclick="selectPunct('${p}', '${q.answer}')">${p}</button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  window.selectPunct = function(symbol, correct) {
+    const slot = document.getElementById('punctSlot');
+    slot.textContent = symbol;
+    if (symbol === correct) {
+      slot.style.background = '#c7f9cc';
+      gameState.scores[2] += 5;
+      renderRoadmap();
+      setTimeout(() => {
+        qIndex++;
+        if (qIndex < punctQuestions.length) renderQ();
+        else {
+          gameState.scores[2] = 15;
+          renderRoadmap();
+          showStage(3);
+          initStage3();
+        }
+      }, 700);
+    } else {
+      slot.style.background = '#ffccd5';
+      setTimeout(() => {
+        slot.textContent = '؟';
+        slot.style.background = '#fff';
+      }, 500);
+    }
+  };
+  renderQ();
+}
+
+// مرحله ۳
+function initStage3() {
+  const sortQuestions = [
+    {
+      prompt: 'کلمات به هم ریخته را مرتب کن:',
+      words: ['یلدا', 'است.', 'بلندترین', 'شب', 'سال'],
+      correctOrder: ['یلدا', 'بلندترین', 'شب', 'سال', 'است.']
+    },
+    {
+      prompt: 'کلمات زیر را مرتب کن:',
+      words: ['هندوانه', 'دوست', 'همه', 'دارند.', 'خوردن'],
+      correctOrder: ['همه', 'خوردن', 'هندوانه', 'دوست', 'دارند.']
+    },
+    {
+      prompt: 'کلمات به هم ریخته را مرتب کن:',
+      words: ['در', 'شب', 'دور', 'یلدا', 'هم', 'می‌نشینیم.'],
+      correctOrder: ['در', 'شب', 'یلدا', 'دور', 'هم', 'می‌نشینیم.']
+    }
+  ];
+  let qIndex = 0;
+  const stage = document.getElementById('stage-3');
+
+  function renderQ() {
+    const q = sortQuestions[qIndex];
+    const shuffled = [...q.words].sort(() => Math.random() - 0.5);
+    let placed = [];
+
+    function draw() {
+      stage.innerHTML = `
+        <div class="stage-title">🧩 مرحله ۳: جمله‌سازی (سوال ${qIndex+1} از ۳)</div>
+        <div class="question-prompt">${q.prompt}</div>
+        <div class="sorting-area">
+          ${placed.length ? placed.map((w, idx) => `<div class="word-chip placed" onclick="removeWord(${idx})">${w}</div>`).join('') : '<span style="opacity:0.6">کلمات را به ترتیب اینجا بچین...</span>'}
+        </div>
+        <div class="sorting-bank">
+          ${shuffled.map(w => {
+            const used = placed.includes(w);
+            return `<div class="word-chip" style="${used ? 'display:none' : ''}" onclick="addWord('${w}')">${w}</div>`;
+          }).join('')}
+        </div>
+        <div style="text-align:center;">
+          <button class="btn-yalda" onclick="checkSort()">✅ بررسی جمله</button>
+        </div>
+      `;
+    }
+
+    window.addWord = w => { placed.push(w); draw(); };
+    window.removeWord = idx => { placed.splice(idx, 1); draw(); };
+    window.checkSort = () => {
+      if (placed.length !== q.correctOrder.length) return alert('همه کلمات را بچین!');
+      if (placed.every((w, i) => w === q.correctOrder[i])) {
+        gameState.scores[3] += 5;
+        renderRoadmap();
+        setTimeout(() => {
+          qIndex++;
+          if (qIndex < sortQuestions.length) renderQ();
+          else {
+            gameState.scores[3] = 15;
+            renderRoadmap();
+            showStage(4);
+            initStage4();
+          }
+        }, 500);
+      } else alert('ترتیب درست نیست، دوباره تلاش کن! 😊');
+    };
+    draw();
+  }
+  renderQ();
+}
+
+// مرحله ۴
+function initStage4() {
+  const unrelatedQuestions = [
+    {
+      prompt: 'کدام جمله غیرمرتبط است؟',
+      sentences: ['شب یلدا خانواده دور هم جمع می‌شوند.', 'هندوانه و انار می‌خورند.', 'ماهی‌ها در آب شنا می‌کنند.', 'شعر و داستان می‌خوانند.'],
+      unrelatedIndex: 2
+    },
+    {
+      prompt: 'کدام جمله به بند زیر ربطی ندارد؟',
+      sentences: ['باغچه ما کوچک و زیباست.', 'گل‌های سرخ آن بوی خوشی دارند.', 'برگ‌های سبزش در آفتاب می‌درخشند.', 'قطار به سرعت از ریل گذشت.'],
+      unrelatedIndex: 3
+    },
+    {
+      prompt: 'کدام جمله غیرمرتبط است؟',
+      sentences: ['امروز هوا آفتابی است.', 'به پارک رفتیم و بازی کردیم.', 'دوست من یک کتاب داستان خواند.', 'خورشید در آسمان می‌درخشد.'],
+      unrelatedIndex: 2
+    }
+  ];
+  const pastelColors = ['#ffe5ec', '#d8f3ff', '#fff6cc', '#d8f3dc'];
+  let qIndex = 0;
+  const stage = document.getElementById('stage-4');
+
+  function renderQ() {
+    const q = unrelatedQuestions[qIndex];
+    stage.innerHTML = `
+      <div class="stage-title">🌸 مرحله ۴: جمله غیرمرتبط (سوال ${qIndex+1} از ۳)</div>
+      <div class="question-prompt">${q.prompt}</div>
+      <div class="flowers-grid">
+        ${q.sentences.map((s, idx) => `
+          <div class="flower-option" style="background:${pastelColors[idx % 4]}" onclick="pickFlower(${idx}, ${q.unrelatedIndex})">${s}</div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  window.pickFlower = (idx, correctIdx) => {
+    const options = document.querySelectorAll('#stage-4 .flower-option');
+    if (idx === correctIdx) {
+      options[idx].classList.add('flower-correct');
+      gameState.scores[4] += 5;
+      renderRoadmap();
+      setTimeout(() => {
+        qIndex++;
+        if (qIndex < unrelatedQuestions.length) renderQ();
+        else {
+          gameState.scores[4] = 15;
+          renderRoadmap();
+          showStage(5);
+          initStage5();
+        }
+      }, 650);
+    } else {
+      options[idx].classList.add('flower-wrong');
+      setTimeout(() => options[idx].classList.remove('flower-wrong'), 550);
+    }
+  };
+  renderQ();
+}
+
+// مرحله ۵: تیرکمان با دکمه شلیک کاملاً واضح
+function initStage5() {
+  const mcqQuestions = [
+    { prompt: 'بند چیست؟', options: ['چند جمله مرتبط درباره یک موضوع', 'فقط یک کلمه', 'چند کلمه نامرتب', 'شعری بلند'], answer: 0 },
+    { prompt: 'کدام یک از انواع بند نیست؟', options: ['بند توصیفی', 'بند روایتی', 'بند ضربی', 'بند احساسی'], answer: 2 },
+    { prompt: 'در بند توصیفی از چه چیزهایی کمک می‌گیریم؟', options: ['از حواس پنج‌گانه', 'فقط از اعداد', 'فقط از رنگ قرمز', 'از غم و اندوه'], answer: 0 },
+    { prompt: 'در ابتدای بند چه کاری انجام می‌دهیم؟', options: ['خط را کمی جلوتر می‌نویسیم', 'اسم خود را می‌نویسیم', 'نقطه می‌گذاریم', 'صفحه را پاره می‌کنیم'], answer: 0 },
+    { prompt: 'در بند روایتی از چه واژه‌هایی استفاده می‌کنیم؟', options: ['اول، سپس، بعد، سرانجام', 'فقط قید مکان', 'کلمات ناشناس', 'تشبیه‌های پیچیده'], answer: 0 }
+  ];
+  let qIndex = 0;
+  let aimIndex = 0;
+  const stage = document.getElementById('stage-5');
+
+  function renderQ() {
+    const q = mcqQuestions[qIndex];
+    stage.innerHTML = `
+      <div class="stage-title">🏹 مرحله ۵: تیرکمان دانش (سوال ${qIndex+1} از ۵)</div>
+      <div class="question-prompt">${q.prompt}</div>
+      <div class="slingshot-stage">
+        <div class="target-options" id="targetOptions">
+          ${q.options.map((opt, idx) => `<div class="target-option" id="target-${idx}" onclick="aimAt(${idx})">${opt}</div>`).join('')}
+        </div>
+        <div class="slingshot-controls">
+          <button class="aim-btn" onclick="moveAim(-1)">⬅️ هدف قبلی</button>
+          <button class="fire-btn" onclick="fireSlingshot(${q.answer})">🔥 شلیک!</button>
+          <button class="aim-btn" onclick="moveAim(1)">هدف بعدی ➡️</button>
+        </div>
+        <div class="band-pull-indicator" id="aimIndicator">سیبل روی گزینه ۱ است</div>
+      </div>
+    `;
+    aimIndex = 0;
+    highlightAim();
+  }
+
+  function highlightAim() {
+    const options = document.querySelectorAll('#stage-5 .target-option');
+    options.forEach((el, idx) => el.classList.toggle('aimed', idx === aimIndex));
+    document.getElementById('aimIndicator').textContent = `سیبل روی گزینه ${aimIndex + 1} است`;
+  }
+
+  window.aimAt = idx => { aimIndex = idx; highlightAim(); };
+  window.moveAim = dir => {
+    const options = document.querySelectorAll('#stage-5 .target-option');
+    aimIndex = (aimIndex + dir + options.length) % options.length;
+    highlightAim();
+  };
+  window.fireSlingshot = correctIdx => {
+    const options = document.querySelectorAll('#stage-5 .target-option');
+    if (aimIndex === correctIdx) {
+      options[aimIndex].classList.add('hit-correct');
+      gameState.scores[5] += 3;
+      renderRoadmap();
+      setTimeout(() => {
+        qIndex++;
+        if (qIndex < mcqQuestions.length) renderQ();
+        else {
+          gameState.scores[5] = 15;
+          renderRoadmap();
+          showStage(6);
+          initStage6();
+        }
+      }, 650);
+    } else {
+      options[aimIndex].classList.add('hit-wrong');
+      setTimeout(() => options[aimIndex].classList.remove('hit-wrong'), 550);
+    }
+  };
+  renderQ();
+}
+
+// مرحله ۶
+function initStage6() {
+  const paragraphSortQuestions = [
+    {
+      prompt: 'جملات این بند را مرتب کن:',
+      sentences: ['امروز هوا آفتابی است.', 'ما به پارک رفتیم و بازی کردیم.', 'سپس بستنی خوردیم.', 'سرانجام با خوشحالی به خانه برگشتیم.'],
+      correct: ['امروز هوا آفتابی است.', 'ما به پارک رفتیم و بازی کردیم.', 'سپس بستنی خوردیم.', 'سرانجام با خوشحالی به خانه برگشتیم.']
+    },
+    {
+      prompt: 'جملات این بند روایتی را مرتب کن:',
+      sentences: ['صبح به باغچه رفتم.', 'اول گل‌ها را آب دادم.', 'سپس پروانه‌ای دیدم.', 'سرانجام با خوشحالی به خانه برگشتم.'],
+      correct: ['صبح به باغچه رفتم.', 'اول گل‌ها را آب دادم.', 'سپس پروانه‌ای دیدم.', 'سرانجام با خوشحالی به خانه برگشتم.']
+    }
+  ];
+  let qIndex = 0;
+  const stage = document.getElementById('stage-6');
+
+  function renderQ() {
+    const q = paragraphSortQuestions[qIndex];
+    const shuffled = [...q.sentences].sort(() => Math.random() - 0.5);
+    let placed = [];
+
+    function draw() {
+      stage.innerHTML = `
+        <div class="stage-title">📜 مرحله ۶: مرتب‌سازی جملات بند (سوال ${qIndex+1} از ۲)</div>
+        <div class="question-prompt">${q.prompt}</div>
+        <div class="sorting-area">
+          ${placed.length ? placed.map((s, idx) => `<div class="word-chip placed" onclick="removeSent(${idx})">${s}</div>`).join('') : '<span style="opacity:0.6">جملات را به ترتیب بچین...</span>'}
+        </div>
+        <div class="sorting-bank">
+          ${shuffled.map(s => {
+            const used = placed.includes(s);
+            return `<div class="word-chip" style="${used ? 'display:none' : ''}" onclick="addSent('${s}')">${s}</div>`;
+          }).join('')}
+        </div>
+        <div style="text-align:center;">
+          <button class="btn-yalda" onclick="checkSentSort()">✅ بررسی ترتیب</button>
+        </div>
+      `;
+    }
+
+    window.addSent = s => { placed.push(s); draw(); };
+    window.removeSent = idx => { placed.splice(idx, 1); draw(); };
+    window.checkSentSort = () => {
+      if (placed.length !== q.correct.length) return alert('همه جملات را بچین!');
+      if (placed.every((s, i) => s === q.correct[i])) {
+        gameState.scores[6] += 7;
+        renderRoadmap();
+        setTimeout(() => {
+          qIndex++;
+          if (qIndex < paragraphSortQuestions.length) renderQ();
+          else {
+            gameState.scores[6] = 15;
+            renderRoadmap();
+            showStage(7);
+            initStage7();
+          }
+        }, 550);
+      } else alert('ترتیب درست نیست، دقت کن! 😊');
+    };
+    draw();
+  }
+  renderQ();
+}
+
+// مرحله ۷
+function initStage7() {
+  const pomQuestions = [
+    { prompt: 'نوع بند زیر کدام است؟ «باغچه‌ی ما کوچک و زیباست. گل‌های سرخ آن بوی خوشی دارند. برگ‌های سبزش در آفتاب می‌درخشند.»', options: ['بند توصیفی', 'بند روایتی', 'بند احساسی', 'بند ادبی'], answer: 0 },
+    { prompt: 'نوع بند زیر کدام است؟ «وقتی مادربزرگم را می‌بینم، دلم پر از شادی می‌شود. او به من آرامش می‌دهد.»', options: ['بند توصیفی', 'بند روایتی', 'بند احساسی', 'بند علمی'], answer: 2 },
+    { prompt: 'نوع بند زیر کدام است؟ «صبح به باغچه رفتم. اول گل‌ها را آب دادم. سپس پروانه‌ای دیدم. سرانجام به خانه برگشتم.»', options: ['بند توصیفی', 'بند روایتی', 'بند احساسی', 'بند ادبی'], answer: 1 },
+    { prompt: 'نوع بند زیر کدام است؟ «خورشید مانند سکه‌ای طلایی در آسمان می‌درخشد. نسیم آرام گونه‌ی گل‌ها را نوازش می‌کند.»', options: ['بند توصیفی', 'بند روایتی', 'بند احساسی', 'بند ادبی'], answer: 3 }
+  ];
+  let qIndex = 0;
+  const stage = document.getElementById('stage-7');
+
+  function renderQ() {
+    const q = pomQuestions[qIndex];
+    stage.innerHTML = `
+      <div class="stage-title">🍎 مرحله ۷: تشخیص نوع بند (سوال ${qIndex+1} از ۴)</div>
+      <div class="question-prompt">${q.prompt}</div>
+      <div class="pomegranate-grid">
+        ${q.options.map((opt, idx) => `<div class="pom-option" onclick="pickPom(${idx}, ${q.answer})">${opt}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  window.pickPom = (idx, correctIdx) => {
+    if (idx === correctIdx) {
+      gameState.scores[7] += 4;
+      renderRoadmap();
+      setTimeout(() => {
+        qIndex++;
+        if (qIndex < pomQuestions.length) renderQ();
+        else {
+          gameState.scores[7] = 15;
+          renderRoadmap();
+          showStage(8);
+          initStage8();
+        }
+      }, 600);
+    } else alert('کمی دقت کن! دوباره امتحان کن 😊');
+  };
+  renderQ();
+}
+
+// مرحله ۸: گردونه و فال خوانا
+function initStage8() {
+  const stage = document.getElementById('stage-8');
+  const sectors = 12;
+  let wheelPaths = '';
+  const cx = 160, cy = 160, r = 145;
+  for (let i = 0; i < sectors; i++) {
+    const color = i % 2 === 0 ? '#d62839' : '#2a7b4f';
+    const startAngle = (i * 360 / sectors) * Math.PI / 180;
+    const endAngle = ((i + 1) * 360 / sectors) * Math.PI / 180;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    wheelPaths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 0,1 ${x2},${y2} Z" fill="${color}" stroke="#ffe08a" stroke-width="2"/>`;
+    const midAngle = ((i + 0.5) * 360 / sectors) * Math.PI / 180;
+    const tx = cx + (r * 0.75) * Math.cos(midAngle);
+    const ty = cy + (r * 0.75) * Math.sin(midAngle);
+    wheelPaths += `<text x="${tx}" y="${ty}" fill="#ffe08a" font-size="16" text-anchor="middle" dominant-baseline="middle">🍎</text>`;
+  }
+
+  stage.innerHTML = `
+    <div class="wheel-stage">
+      <div class="stage-title">🎡 مرحله ۸: گردونه شب یلدا و فال حافظ</div>
+      <div class="wheel-wrapper">
+        <svg class="wheel-pointer" viewBox="0 0 40 45"><polygon points="20,45 0,0 40,0" fill="#ffe08a" stroke="#fff" stroke-width="2"/></svg>
+        <svg id="yaldaWheel" viewBox="0 0 320 320">${wheelPaths}<circle cx="160" cy="160" r="145" fill="none" stroke="#ffe08a" stroke-width="6"/></svg>
+        <button class="wheel-center-btn" onclick="spinWheel()">چرخش</button>
+      </div>
+      <div id="falResultBox" class="fal-box"></div>
+      <div id="wishSection" class="wish-section">
+        <h3 class="nastaliq" style="color:var(--gold); margin-bottom:8px;">🌙 آرزوی یلدایی خود را بنویس:</h3>
+        <input type="text" id="wishInput" class="yalda-input" placeholder="مثلاً: آرزوی سلامتی و شادی برای همه..." />
+        <div style="margin-top:12px;">
+          <button class="btn-yalda" onclick="submitWishAndFinish()">📜 ثبت آرزو و مشاهده کارنامه</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+let wheelSpun = false;
+window.spinWheel = function() {
+  if (wheelSpun) return;
+  wheelSpun = true;
+  const wheel = document.getElementById('yaldaWheel');
+  wheel.style.transform = `rotate(${1800 + Math.floor(Math.random() * 360)}deg)`;
+
+  const selectedFal = hafezFortunes[Math.floor(Math.random() * hafezFortunes.length)];
+  gameState.hafezFal = selectedFal.verse;
+  gameState.hafezInterpretation = selectedFal.meaning;
+
+  setTimeout(() => {
+    const box = document.getElementById('falResultBox');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <h4>${selectedFal.title}</h4>
+      <div class="fal-verse">${selectedFal.verse}</div>
+      <div class="fal-meaning"><strong>تفسیر:</strong> ${selectedFal.meaning}</div>
+    `;
+    document.getElementById('wishSection').classList.add('active');
+  }, 4300);
+};
+
+window.submitWishAndFinish = function() {
+  const wish = document.getElementById('wishInput').value.trim() || 'آرزوی سلامتی و موفقیت برای همه مردم جهان';
+  gameState.studentWish = wish;
+  showStage(9);
+  renderReportCard();
+};
+
+function getPersianDate() {
+  const now = new Date();
+  const dayNames = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+  const dayOfWeek = dayNames[now.getDay()];
+  const persianDate = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(now);
+  return { dayOfWeek, persianDate };
+}
+
+function renderReportCard() {
+  const container = document.getElementById('stage-report');
+  const { dayOfWeek, persianDate } = getPersianDate();
+  const scoreOutOf100 = Math.min(100, gameState.scores.slice(1).reduce((a, b) => a + b, 0));
+  gameState.totalScore = scoreOutOf100;
+
+  let feedback = 'دانش‌آموز عزیز، با تلاش و دقت عالی خود توانستی مراحل بندنویسی، علائم نگارشی و شناخت انواع بند را با موفقیت پشت سر بگذاری. آینده‌ای درخشان برایت آرزومندم!';
+
+  container.innerHTML = `
+    <div class="action-row" style="margin-bottom:10px;">
+      <button class="btn-yalda" onclick="downloadReportImage()">📸 ذخیره عکس کارنامه</button>
+    </div>
+    <div id="reportCardA4" class="report-card-container active">
+      <div>
+        <div class="report-header">
+          <h2 class="nastaliq">به نام خداوند جهان‌آفرین</h2>
+        </div>
+        <div class="report-row nastaliq">
+          <span>نام و نام خانوادگی دانش‌آموز:</span>
+          <strong>${gameState.studentName}</strong>
+        </div>
+        <div class="report-row nastaliq">
+          <span>نام آموزگار:</span>
+          <strong style="color:#d62839; font-size:1.3rem;">سمانه مرادنژاد</strong>
+        </div>
+        <div class="report-row nastaliq">
+          <span>امتیاز کل:</span>
+          <strong style="color:#2a7b4f; font-size:1.3rem;">${gameState.totalScore} از ۱۰۰</strong>
+        </div>
+        <div class="report-row nastaliq">
+          <span>روز:</span>
+          <strong>${dayOfWeek}</strong>
+        </div>
+        <div class="report-row nastaliq">
+          <span>تاریخ:</span>
+          <strong>${persianDate}</strong>
+        </div>
+
+        <div class="report-box">
+          <strong class="nastaliq" style="color:#d62839;">🔮 فال حافظ:</strong>
+          <p class="fal-verse" style="font-size:1.25rem; margin:4px 0;">${gameState.hafezFal}</p>
+          <p class="nastaliq" style="font-size:1rem; color:#240924;"><strong>تفسیر:</strong> ${gameState.hafezInterpretation}</p>
+        </div>
+
+        <div class="report-box" style="border-color:#d62839; background:#fff0f3;">
+          <strong class="nastaliq" style="color:#d62839;">🌙 آرزوی یلدایی:</strong>
+          <p class="nastaliq" style="font-size:1.25rem; color:#240924; margin-top:4px;">${gameState.studentWish}</p>
+        </div>
+
+        <div class="report-box">
+          <strong class="nastaliq" style="color:#2a7b4f;">💌 بازخورد آموزگار:</strong>
+          <p class="nastaliq" style="font-size:1.05rem; margin-top:4px;">${feedback}</p>
+        </div>
+      </div>
+
+      <div class="stamp-area">
+        <div class="ylada-stamp">شب یلدا مبارک باد!<br>مهر شب یلدایی</div>
+      </div>
+    </div>
+  `;
+}
+
+function downloadReportImage() {
+  const card = document.getElementById('reportCardA4');
+  html2canvas(card, { scale: 2, backgroundColor: '#fff9ec' }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `کارنامه_یلدایی_${gameState.studentName}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+renderRoadmap();
+</script>
+</body>
+</html>
